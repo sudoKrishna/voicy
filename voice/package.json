@@ -1,0 +1,21 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/server/server.ts",
+    "check": "bun check",
+    "timing": "bun scripts/connection-timing.ts",
+    "bench:vad": "bun scripts/vad-benchmark.ts",
+    "test": "bun test",
+    "test:python": "uv run python -m unittest discover -s tests/python",
+    "start:python": "uv run -m python.legacy.server"
+  },
+  "dependencies": {
+    "express": "5",
+    "ws": "8"
+  },
+  "devDependencies": {
+    "@types/express": "5",
+    "@types/ws": "8"
+  }
+}
