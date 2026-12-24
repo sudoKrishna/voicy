@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voicy · Live latency</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c121b;color:#edf3fb;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{max-width:1180px;margin:auto;padding:32px 4vw}
+header,.row,.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+h1,h2,p{margin:0} h1{font-size:26px;letter-spacing:-.8px} h2{font-size:17px}
+small,p,label,summary{color:#aab9cc;font-size:13px}
+button{border:0;background:#82e7cc;color:#0c2521;font:inherit;font-weight:650;border-radius:9px;padding:10px 16px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default} #stop{background:#ffada8;color:#421b1b}
+button.link{background:transparent;color:#bacedf;font-size:13px;padding:4px}
+input{accent-color:#82e7cc} #status{color:#82e7cc;font-size:14px}
+.controls{margin:18px 0 10px}
+section{margin-top:20px;border:1px solid #293646;border-radius:15px;background:#121c29;padding:18px}
+#chat{max-height:26vh;overflow:auto;min-height:100px;padding-right:6px}
+#chat:empty:before{display:block;content:"Start playback and speak to interrupt. Your conversation will appear here.";color:#aab9cc;text-align:center;margin:30px 0}
+article{margin:12px 0;display:grid;gap:8px}
+article div{max-width:84%;width:fit-content;padding:9px 14px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#202e42}
+article div:first-child{justify-self:end;background:#163e3b}
+article div:empty{display:none}
+article small{justify-self:end;font-size:12px}
+#summary{color:#c4d4e4;margin:10px 0;font-size:14px}
+.scroll{overflow:auto}
+table{width:100%;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;border-collapse:collapse;text-align:right}
+th,td{padding:11px 9px;border-bottom:1px solid #293646}
+th{font-weight:550;color:#b4c3d7}th:first-child,td:first-child{text-align:left}
+thead th span{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:3px}
+td strong{color:#ecf5ff}td.hot{color:#ffd590;font-weight:700}
+td:nth-child(2){width:21%;min-width:126px}
+.bar{height:10px;display:flex;overflow:hidden;border-radius:4px}
+tfoot{background:#1c2a3a;font-weight:650}
+details{margin-top:14px}summary{cursor:pointer}pre{white-space:pre-wrap;max-height:220px;overflow:auto;color:#9edecd}
+@media(max-width:620px){main{padding:18px 12px}section{padding:12px}article div{max-width:94%}}
+</style>
+<main>
+<header><h1>Voicy <small> / Live session</small></h1><div id="status" role="status">Mic off</div></header>
+<div class="controls">
+<button id="play">Play Diamonds</button>
+<button id="stop" disabled>Stop</button>
+<label><input id="cues" type="checkbox" checked> Listening sounds</label>
+</div>
+<p>Use headphones. The mic stays on until you press Stop. {{provider}}</p>
+<section>
+<div class="row"><h2>Conversation</h2><small>Latest 20 turns</small></div>
+<div id="chat" role="log"></div>
+</section>
+<section>
+<div class="row"><h2>Response latency · ms</h2><button class="link" id="reset">Clear history</button></div>
+<div class="row"><p id="summary" role="status">Waiting for your first turn.</p><small id="timer"></small></div>
+<div class="scroll">
+<p id="stats"></p>
+<table aria-label="Latency by turn in milliseconds">
+<thead><tr id="columns"><th>Turn</th><th>Time to audio</th></tr></thead>
+<tbody></tbody><tfoot></tfoot>
+</table>
+</div>
+<details><summary>How to read the timings</summary>
+<p>P50 and P95 measure time to first audio. Draft reuse compares reused and restarted drafts with a known outcome. TTS reuse counts model replies with audio that used speculative speech. Interruptions before audio count replies cut off by new speech before their first audio packet. These can include intentional interruptions.</p>
+<p>Each colored stage is a separate wait. Gold marks the longest stage. Total estimates the time from your last detected speech frame to the first reply audio arriving in the browser. It excludes playback buffering and speaker delay.</p>
+<p>For semantic turns, Turn end includes recognition through the model’s final decision. ASR shows a dash because there is no separate wait. For silence-based turns, ASR measures the additional wait for a final transcript. LLM wait is the time from that transcript to the first visible text token. Compare it with the previous TTFT column. Phrase is the extra wait until the first phrase is confirmed. TTS measures the remaining wait for audio, including when synthesis started early. Text gen measures first text token to the end of the text stream and overlaps speech synthesis, so it is excluded from the total. Averages use only turns with first audio received.</p>
+<p>TTFT measures the DeepSeek request to its first token. Reused means the draft matched the final transcript. Restarted means it was discarded. Normal means generation began after ASR. Fixed uses a built-in response with fresh speech. Cached and Replay use local audio. For these paths the stage times show local delivery overhead. TTFT overlaps other stages and is excluded from Total.</p>
+</details>
+</section>
+<details><summary>Session log</summary><pre id="log"></pre></details>
+</main>
+<script type="module" src="/client.js"></script>
+</html>
