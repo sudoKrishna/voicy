@@ -1,3 +1,5 @@
+import {phoneRouter} from "./phone";
+import {careEnabled} from "./care";
 import {preloadInference} from "./inference";
 import express from "express";
 import {createServer} from "node:http";
@@ -23,6 +25,8 @@ const page = (await Bun.file(client + "/index.html").text()).replace("{{provider
 
 const app = express();
 app.disable("x-powered-by");
+if (careEnabled && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_VOICE_URL && process.env.DEEPSEEK_API_KEY)
+  app.use("/phone/voice", phoneRouter(process.env.TWILIO_VOICE_URL, process.env.TWILIO_AUTH_TOKEN));
 app.get("/", (_req, res) => {
   res.set("Cache-Control", "no-store").type("html").send(page);
 });

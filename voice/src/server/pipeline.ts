@@ -1,3 +1,4 @@
+import {careEnabled} from "./care";
 import {post, warm} from "./transport";
 
 export type Message = {role: "user" | "assistant"; content: string};
@@ -8,7 +9,7 @@ const deepseek = process.env.DEEPSEEK_API_KEY?.trim();
 export const provider = assembly ? "AssemblyAI" : deepgram ? "Deepgram" : "Vosk";
 export const cloud = !!(assembly || deepgram);
 export const replies = !!(deepseek && (cloud || Bun.which("espeak")));
-export const earlyReplies = replies && process.env.LLM_EARLY_START !== "0";
+export const earlyReplies = !careEnabled && replies && process.env.LLM_EARLY_START !== "0";
 export const rate = cloud ? 24000 : 22050;
 
 export function warmConnections() {

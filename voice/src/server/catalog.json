@@ -1,0 +1,19 @@
+{
+  "plans": {
+    "starter": {
+      "name": "Starter",
+      "rupees": 299,
+      "gigabytes": 10
+    },
+    "plus": {
+      "name": "Plus",
+      "rupees": 499,
+      "gigabytes": 30
+    }
+  },
+  "faq": {
+    "support_hours": "Our support team is available daily from nine in the morning to six in the evening, India time.",
+    "change_plan": "Open Plans in your account, select a plan and confirm. Changes start on your next billing date.",
+    "payment_methods": "The checkout page accepts UPI and cards. Please keep your PIN and card details private."
+  }
+}
